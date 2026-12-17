@@ -1,0 +1,43 @@
+{
+  "agents": [
+    "../agents/issuemate-ai.json"
+  ],
+  "candidates": [
+    {
+      "agents": [
+        "../agents/issuemate-ai.json"
+      ],
+      "description": "Baseline candidate generated from a code-first Omega workflow.",
+      "id": "issuemate-ai-workflow-baseline",
+      "metadata": {
+        "omega": {
+          "framework": {
+            "bundleId": "issuemate-ai-framework",
+            "role": "baseline",
+            "workflowId": "issuemate-ai-workflow"
+          }
+        }
+      },
+      "workflow": "../workflows/issuemate-ai-workflow.json"
+    }
+  ],
+  "constraints": {
+    "maxFailedSuites": 0,
+    "minImprovement": 0,
+    "minScore": 1,
+    "requireAllPassed": true
+  },
+  "id": "issuemate-ai-framework-issuemate-ai-workflow-workflow-optimization",
+  "metadata": {
+    "omega": {
+      "framework": {
+        "bundleId": "issuemate-ai-framework",
+        "optimizer": "workflow",
+        "workflowId": "issuemate-ai-workflow"
+      }
+    }
+  },
+  "workflowEvalSuites": [
+    "../workflow-evals/issuemate-ai-framework-issuemate-ai-workflow-workflow-eval.json"
+  ]
+}

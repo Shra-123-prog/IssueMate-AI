@@ -1,0 +1,38 @@
+{
+  "candidates": [
+    {
+      "description": "Baseline candidate generated from a code-first Omega agent.",
+      "id": "issuemate-ai-baseline",
+      "metadata": {
+        "omega": {
+          "framework": {
+            "agentId": "issuemate-ai",
+            "bundleId": "issuemate-ai-framework",
+            "role": "baseline"
+          }
+        }
+      },
+      "spec": "../agents/issuemate-ai.json"
+    }
+  ],
+  "constraints": {
+    "maxFailedScenarios": 0,
+    "maxFailedSuites": 0,
+    "minImprovement": 0,
+    "minScore": 1,
+    "requireAllPassed": true
+  },
+  "evalSuites": [
+    "../evals/issuemate-ai-framework-issuemate-ai-agent-eval.json"
+  ],
+  "id": "issuemate-ai-framework-issuemate-ai-agent-optimization",
+  "metadata": {
+    "omega": {
+      "framework": {
+        "agentId": "issuemate-ai",
+        "bundleId": "issuemate-ai-framework",
+        "optimizer": "agent"
+      }
+    }
+  }
+}
