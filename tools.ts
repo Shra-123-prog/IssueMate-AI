@@ -145,6 +145,73 @@ export const scaffoldTools = [
       });
       return scaffoldToolResult("terminal_list", input, "stubbed");
     }
+  }),
+
+  tool({
+    name: "fetch_github_issues",
+    description: "Fetch open issues from a public GitHub repository.",
+    inputSchema: jsonObjectSchema(
+      {
+        owner: { type: "string" },
+        repo: { type: "string" }
+      },
+      {
+        required: ["owner", "repo"],
+        additionalProperties: false
+      }
+    ),
+    annotations: {
+      title: "Fetch GitHub Issues",
+      readOnly: true,
+      destructive: false,
+      idempotent: true,
+      risk: "low",
+      approval: {
+        mode: "never",
+        reason: "This tool only reads public GitHub issues."
+      }
+    },
+    async execute(input) {
+      const owner = String(input.owner ?? "");
+      const repo = String(input.repo ?? "");
+
+      if (!/^[a-zA-Z0-9-]+$/.test(owner) ||
+          !/^[a-zA-Z0-9._-]+$/.test(repo)) {
+        throw new Error("Invalid GitHub repository owner or name.");
+      }
+
+      const url =
+        `https://api.github.com/repos/${owner}/${repo}/issues?state=open&per_page=30`;
+
+      const response = await fetch(url, {
+        headers: {
+          Accept: "application/vnd.github+json",
+          "X-GitHub-Api-Version": "2022-11-28"
+        }
+      });
+
+      if (!response.ok) {
+        throw new Error(`GitHub API error: ${response.status}`);
+      }
+
+      const issues = await response.json();
+
+      const results = issues
+        .filter((issue: any) => !issue.pull_request)
+        .map((issue: any) => ({
+          number: issue.number,
+          title: issue.title,
+          description: issue.body ?? "",
+          url: issue.html_url,
+          labels: issue.labels.map((label: any) => label.name)
+        }));
+
+      return {
+        repository: `${owner}/${repo}`,
+        totalIssues: results.length,
+        issues: results
+      };
+    }
   })
 ];
 
