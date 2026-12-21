@@ -9,12 +9,13 @@
     "file",
     "event"
   ],
-  "tools": [
-    "terminal_exec",
-    "terminal_read",
-    "terminal_write",
-    "terminal_list"
-  ],
+ "tools": [
+  "terminal_exec",
+  "terminal_read",
+  "terminal_write",
+  "terminal_list",
+  "fetch_github_issues"
+],
   "skills": [
     "repo-inspection",
     "test-driven-debugging"
