@@ -213,6 +213,164 @@ export const scaffoldTools = [
       };
     }
   })
+    ,
+  tool({
+    name: "categorize_issues",
+    description: "Categorize GitHub issues as bugs, feature requests, documentation, or other.",
+    inputSchema: jsonObjectSchema(
+      {
+        issues: {
+          type: "array",
+          items: {
+            type: "object",
+            properties: {
+              number: { type: "number" },
+              title: { type: "string" },
+              description: { type: "string" }
+            },
+            required: ["number", "title", "description"],
+            additionalProperties: true
+          }
+        }
+      },
+      {
+        required: ["issues"],
+        additionalProperties: false
+      }
+    ),
+    annotations: {
+      title: "Categorize GitHub Issues",
+      readOnly: true,
+      destructive: false,
+      idempotent: true,
+      risk: "low",
+      approval: {
+        mode: "never",
+        reason: "This tool only analyzes issue text and does not modify GitHub."
+      }
+    },
+    async execute(input) {
+      const issues = input.issues as Array<{
+        number: number;
+        title: string;
+        description: string;
+      }>;
+
+      const categorized = issues.map((issue) => {
+        const text = `${issue.title} ${issue.description}`.toLowerCase();
+
+        let category = "other";
+
+        if (
+          /bug|error|crash|broken|fail|exception|incorrect/.test(text)
+        ) {
+          category = "bug";
+        } else if (
+          /feature|enhancement|request|add support|new functionality/.test(text)
+        ) {
+          category = "feature request";
+        } else if (
+          /documentation|docs|readme|typo|guide/.test(text)
+        ) {
+          category = "documentation";
+        }
+
+        return {
+          number: issue.number,
+          title: issue.title,
+          category
+        };
+      });
+
+      return {
+        totalIssues: categorized.length,
+        categorizedIssues: categorized
+      };
+    }
+  })
+  ,
+  tool({
+    name: "detect_duplicate_issues",
+    description: "Identify potentially duplicate GitHub issues by comparing their titles.",
+    inputSchema: jsonObjectSchema(
+      {
+        issues: {
+          type: "array",
+          items: {
+            type: "object",
+            properties: {
+              number: { type: "number" },
+              title: { type: "string" }
+            },
+            required: ["number", "title"],
+            additionalProperties: true
+          }
+        }
+      },
+      {
+        required: ["issues"],
+        additionalProperties: false
+      }
+    ),
+    annotations: {
+      title: "Detect Duplicate Issues",
+      readOnly: true,
+      destructive: false,
+      idempotent: true,
+      risk: "low",
+      approval: {
+        mode: "never",
+        reason: "This tool only compares issue titles and does not modify GitHub."
+      }
+    },
+    async execute(input) {
+      const issues = input.issues as Array<{
+        number: number;
+        title: string;
+      }>;
+
+      const normalize = (title: string) =>
+        title.toLowerCase()
+          .replace(/[^a-z0-9\s]/g, " ")
+          .replace(/\s+/g, " ")
+          .trim();
+
+      const duplicates: Array<{
+        issue1: number;
+        issue2: number;
+        title1: string;
+        title2: string;
+        similarity: number;
+      }> = [];
+
+      for (let i = 0; i < issues.length; i++) {
+        for (let j = i + 1; j < issues.length; j++) {
+          const words1 = new Set(normalize(issues[i].title).split(" "));
+          const words2 = new Set(normalize(issues[j].title).split(" "));
+
+          const common = [...words1].filter(word => words2.has(word));
+          const total = new Set([...words1, ...words2]).size;
+
+          const similarity = total === 0 ? 0 : common.length / total;
+
+          if (similarity >= 0.5) {
+            duplicates.push({
+              issue1: issues[i].number,
+              issue2: issues[j].number,
+              title1: issues[i].title,
+              title2: issues[j].title,
+              similarity: Number(similarity.toFixed(2))
+            });
+          }
+        }
+      }
+
+      return {
+        possibleDuplicatePairs: duplicates.length,
+        duplicates
+      };
+    }
+  })
 ];
 
 function scaffoldToolResult(name: string, input: JsonObject, status: string): JsonObject {
