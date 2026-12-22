@@ -1,0 +1,13 @@
+[2026-12-22T13:18:33.662Z] Step 1: Fetching GitHub issues
+[2026-12-22T13:18:35.024Z] Fetched 6 issues
+[2026-12-22T13:18:35.027Z] Step 2: Categorizing issues
+[2026-12-22T13:18:35.033Z] Issue categorization completed
+[2026-12-22T13:18:35.035Z] Step 3: Detecting possible duplicates
+[2026-12-22T13:18:35.042Z] Found 0 possible duplicate pairs
+[2026-12-22T13:18:35.045Z] Step 4: Generating daily report
+[2026-12-22T13:18:35.055Z] Pipeline completed successfully
+[2026-12-22T13:21:11.144Z] Restart recovery: resuming after step 2
+[2026-12-22T13:21:11.150Z] Step 3: Detecting possible duplicates
+[2026-12-22T13:21:11.155Z] Found 0 possible duplicate pairs
+[2026-12-22T13:21:11.156Z] Step 4: Generating daily report
+[2026-12-22T13:21:11.163Z] Pipeline completed successfully
