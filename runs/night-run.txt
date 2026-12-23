@@ -1,0 +1,118 @@
+Windows PowerShell 5.1
+Copyright (C) Microsoft Corporation. All rights reserved.
+
+PS C:\Users\LAGISETTY SHRAGHAVI> git clone https://github.com/Shra-123-prog/IssueMate-AI.git nightrun
+Cloning into 'nightrun'...
+remote: Enumerating objects: 53, done.
+remote: Counting objects: 100% (53/53), done.
+remote: Compressing objects: 100% (42/42), done.
+remote: Total 53 (delta 14), reused 47 (delta 8), pack-reused 0 (from 0)
+Receiving objects: 100% (53/53), 41.46 KiB | 316.00 KiB/s, done.
+Resolving deltas: 100% (14/14), done.
+PS C:\Users\LAGISETTY SHRAGHAVI> cd nightrun
+PS C:\Users\LAGISETTY SHRAGHAVI\nightrun> npm.cmd install
+
+added 8 packages, and audited 9 packages in 38s
+
+found 0 vulnerabilities
+npm warn install-scripts 1 package has install scripts not yet covered by allowScripts:
+npm warn install-scripts   esbuild@0.28.2 (postinstall: node install.js)
+npm warn install-scripts
+npm warn install-scripts Run `npm install-scripts ls` to review, or `npm install-scripts approve <pkg>` to allow.
+PS C:\Users\LAGISETTY SHRAGHAVI\nightrun> while ($true) { npm.cmd start; Start-Sleep 1800 }
+
+> start
+> tsx quickstart.ts
+
+[2026-12-23T13:37:15.706Z] Step 1: Fetching GitHub issues
+[2026-12-23T13:37:17.033Z] Fetched 5 issues
+[2026-12-23T13:37:17.034Z] Step 2: Categorizing issues
+[2026-12-23T13:37:17.036Z] Issue categorization completed
+[2026-12-23T13:37:17.037Z] Step 3: Detecting possible duplicates
+[2026-12-23T13:37:17.039Z] Found 0 possible duplicate pairs
+[2026-12-23T13:37:17.039Z] Step 4: Generating daily report
+
+========== ISSUE MATE AI ==========
+          DAILY ISSUE REPORT
+==================================
+
+Repository: facebook/react
+Total Issues: 5
+
+BUGS: 5
+FEATURE REQUESTS: 0
+DOCUMENTATION: 0
+OTHER: 0
+
+POSSIBLE DUPLICATE PAIRS:
+0
+
+Generated At: 2026-12-23T13:37:17.041Z
+
+==================================
+
+[2026-12-23T13:37:17.045Z] Pipeline completed successfully
+
+> start
+> tsx quickstart.ts
+
+[2026-12-23T14:07:23.610Z] Step 1: Fetching GitHub issues
+[2026-12-23T14:07:24.822Z] Fetched 4 issues
+[2026-12-23T14:07:24.823Z] Step 2: Categorizing issues
+[2026-12-23T14:07:24.825Z] Issue categorization completed
+[2026-12-23T14:07:24.826Z] Step 3: Detecting possible duplicates
+[2026-12-23T14:07:24.828Z] Found 0 possible duplicate pairs
+[2026-12-23T14:07:24.829Z] Step 4: Generating daily report
+
+========== ISSUE MATE AI ==========
+          DAILY ISSUE REPORT
+==================================
+
+Repository: facebook/react
+Total Issues: 4
+
+BUGS: 4
+FEATURE REQUESTS: 0
+DOCUMENTATION: 0
+OTHER: 0
+
+POSSIBLE DUPLICATE PAIRS:
+0
+
+Generated At: 2026-12-23T14:07:24.830Z
+
+==================================
+
+[2026-12-23T14:07:24.833Z] Pipeline completed successfully
+
+> start
+> tsx quickstart.ts
+
+[2026-12-23T14:37:37.317Z] Step 1: Fetching GitHub issues
+[2026-12-23T14:37:38.483Z] Fetched 4 issues
+[2026-12-23T14:37:38.485Z] Step 2: Categorizing issues
+[2026-12-23T14:37:38.490Z] Issue categorization completed
+[2026-12-23T14:37:38.491Z] Step 3: Detecting possible duplicates
+[2026-12-23T14:37:38.496Z] Found 0 possible duplicate pairs
+[2026-12-23T14:37:38.497Z] Step 4: Generating daily report
+
+========== ISSUE MATE AI ==========
+          DAILY ISSUE REPORT
+==================================
+
+Repository: facebook/react
+Total Issues: 4
+
+BUGS: 4
+FEATURE REQUESTS: 0
+DOCUMENTATION: 0
+OTHER: 0
+
+POSSIBLE DUPLICATE PAIRS:
+0
+
+Generated At: 2026-12-23T14:37:38.499Z
+
+==================================
+
+[2026-12-23T14:37:38.502Z] Pipeline completed successfully
