@@ -1,4 +1,14 @@
-import { EchoModelProvider, OmegaRuntime, ProviderRegistry, SkillRegistry, ToolRegistry, type AgentSpec } from "@future-agi/omega-core";
+import {
+  AgentWorkflowRunner,
+  EchoModelProvider,
+  OmegaRuntime,
+  ProviderRegistry,
+  SkillRegistry,
+  ToolRegistry,
+  type AgentSpec,
+  type AgentWorkflow,
+  type JsonObject
+} from "@future-agi/omega-core";
 import agentJson from "./omega.agent.json" with { type: "json" };
 import { scaffoldTools } from "./tools.js";
 import { scaffoldSkills } from "./skills.js";
@@ -18,18 +28,64 @@ for (const skill of scaffoldSkills) {
   skills.register(skill);
 }
 const runtime = new OmegaRuntime({ providers, tools, skills });
+const runner = new AgentWorkflowRunner({ runtime, agents: [agent] });
+async function runToolStep(
+  stepId: string,
+  toolName: string,
+  args: JsonObject
+): Promise<any> {
+  let toolResult: any;
+  const registry = new ToolRegistry();
+  for (const tool of scaffoldTools as any[]) {
+    registry.register(
+      tool.name === toolName
+        ? {
+            ...tool,
+            execute: async (_input: any, context: any) => {
+              toolResult = await tool.execute(args, context);
+              return toolResult;
+            }
+          }
+        : tool
+    );
+  }
+  const stepRuntime = new OmegaRuntime({ providers, tools: registry, skills });
+  const stepRunner = new AgentWorkflowRunner({ runtime: stepRuntime, agents: [agent] });
 
+  const workflow: AgentWorkflow = {
+    id: `issuemate-${stepId}`,
+    name: `IssueMate ${stepId}`,
+    entryNodeIds: ["step"],
+    outputNodeId: "step",
+    nodes: [
+      {
+        id: "step",
+        kind: "tool",
+        label: toolName,
+        config: { tool: toolName, arguments: args }
+      }
+    ],
+    edges: []
+  };
 
+  const result = await stepRunner.run(workflow, { input: args });
+  if (result.status !== "succeeded" || toolResult === undefined) {
+    console.dir(result, { depth: null });
+    throw new Error(`Workflow step "${stepId}" (${toolName}) ${result.status}`);
+  }
 
-// STEP 1: Fetch GitHub issues
-
+  return toolResult;
+}
 
 const repository = "facebook/react";
 const logDir = path.join(process.cwd(), "logs");
+const reportDir = path.join(process.cwd(), "reports");
 const statePath = path.join(logDir, "state.json");
 const logPath = path.join(logDir, "nightshift.log");
+const reportPath = path.join(reportDir, "latest.md");
 
 await mkdir(logDir, { recursive: true });
+await mkdir(reportDir, { recursive: true });
 
 async function log(message: string) {
   const entry = `[${new Date().toISOString()}] ${message}\n`;
@@ -78,18 +134,12 @@ try {
   if (state.lastCompletedStep < 1) {
     await log("Step 1: Fetching GitHub issues");
 
-    const fetchTool = scaffoldTools.find(
-      item => item.name === "fetch_github_issues"
-    );
+    const fetched = await runToolStep("fetch-issues", "fetch_github_issues", {
+      owner: "facebook",
+      repo: "react"
+    });
 
-    if (!fetchTool) throw new Error("GitHub fetch tool not found");
-
-    const fetched = await fetchTool.execute(
-      { owner: "facebook", repo: "react" },
-      {} as any
-    );
-
-    state.issues = (fetched as any).issues;
+    state.issues = fetched.issues;
     state.lastCompletedStep = 1;
     await saveState();
 
@@ -102,37 +152,29 @@ try {
   if (state.lastCompletedStep < 2) {
     await log("Step 2: Categorizing issues");
 
-    const categorizeTool = scaffoldTools.find(
-      item => item.name === "categorize_issues"
-    );
-
-    if (!categorizeTool) throw new Error("Categorization tool not found");
-
-    state.categorized = await categorizeTool.execute(
-      { issues },
-      {} as any
-    );
+    state.categorized = await runToolStep("categorize-issues", "categorize_issues", {
+      issues
+    });
 
     state.lastCompletedStep = 2;
     await saveState();
 
     await log("Issue categorization completed");
+
+    const demoDelayMs = Number(process.env.DEMO_DELAY_MS ?? "0");
+    if (Number.isFinite(demoDelayMs) && demoDelayMs > 0) {
+      await log(`DEMO_DELAY_MS: pausing for ${demoDelayMs}ms after step 2`);
+      await new Promise((resolve) => setTimeout(resolve, demoDelayMs));
+    }
   }
 
   // STEP 3: Detect duplicates
   if (state.lastCompletedStep < 3) {
     await log("Step 3: Detecting possible duplicates");
 
-    const duplicateTool = scaffoldTools.find(
-      item => item.name === "detect_duplicate_issues"
-    );
-
-    if (!duplicateTool) throw new Error("Duplicate detection tool not found");
-
-    state.duplicates = await duplicateTool.execute(
-      { issues },
-      {} as any
-    );
+    state.duplicates = await runToolStep("detect-duplicates", "detect_duplicate_issues", {
+      issues
+    });
 
     state.lastCompletedStep = 3;
     await saveState();
@@ -162,26 +204,46 @@ try {
       else counts.other++;
     }
 
-    state.report = `
-========== ISSUE MATE AI ==========
-          DAILY ISSUE REPORT
-==================================
+    const duplicatePairs: Array<{
+      issue1: number;
+      issue2: number;
+      title1: string;
+      title2: string;
+      similarity: number;
+    }> = Array.isArray(state.duplicates.duplicates)
+      ? state.duplicates.duplicates
+      : [];
 
-Repository: ${repository}
-Total Issues: ${issues.length}
+    const duplicateLines =
+      duplicatePairs.length > 0
+        ? duplicatePairs
+            .map(
+              (pair) =>
+                `- #${pair.issue1} ("${pair.title1}") <-> #${pair.issue2} ("${pair.title2}") (similarity: ${pair.similarity})`
+            )
+            .join("\n")
+        : "- None";
 
-BUGS: ${counts.bug}
-FEATURE REQUESTS: ${counts.featureRequest}
-DOCUMENTATION: ${counts.documentation}
-OTHER: ${counts.other}
+    state.report = `# IssueMate AI — Daily Issue Report
 
-POSSIBLE DUPLICATE PAIRS:
-${state.duplicates.possibleDuplicatePairs}
+- **Repository:** ${repository}
+- **Total Issues:** ${issues.length}
+- **Generated At:** ${new Date().toISOString()}
 
-Generated At: ${new Date().toISOString()}
+## Category Counts
 
-==================================
+- **Bugs:** ${counts.bug}
+- **Feature Requests:** ${counts.featureRequest}
+- **Documentation:** ${counts.documentation}
+- **Other:** ${counts.other}
+
+## Possible Duplicate Pairs (${state.duplicates.possibleDuplicatePairs})
+
+${duplicateLines}
 `;
+
+    await writeFile(reportPath, state.report, "utf8");
+    await log(`Saved report to ${reportPath}`);
 
     state.lastCompletedStep = 4;
     await saveState();

@@ -258,19 +258,20 @@ export const scaffoldTools = [
 
       const categorized = issues.map((issue) => {
         const text = `${issue.title} ${issue.description}`.toLowerCase();
+        const cleanedText = text.replace(/\b[\w.-]+\.(?:js|ts|jsx|tsx|mjs|cjs)\b/g, " ");
 
         let category = "other";
 
         if (
-          /bug|error|crash|broken|fail|exception|incorrect/.test(text)
+          /\b(?:bug|error|crash|broken|fail|exception|incorrect)\b/.test(cleanedText)
         ) {
           category = "bug";
         } else if (
-          /feature|enhancement|request|add support|new functionality/.test(text)
+          /\b(?:feature|enhancement|request|add support|new functionality)\b/.test(cleanedText)
         ) {
           category = "feature request";
         } else if (
-          /documentation|docs|readme|typo|guide/.test(text)
+          /\b(?:documentation|docs|readme|typo|guide)\b/.test(cleanedText)
         ) {
           category = "documentation";
         }
